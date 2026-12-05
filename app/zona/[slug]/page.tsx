@@ -1,3 +1,4 @@
+import { businessReference } from "@/lib/site-structured-data";
 import { getZonaPath } from "@/lib/territorial-canonical";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -203,12 +204,7 @@ export default async function ZonaPage({ params }: Props) {
     name: `Destape de alcantarillado en ${zona.nombre} - ${zona.comuna}`,
     areaServed: [zona.nombre, zona.comuna, ...zona.nearbyComunas],
     description: `Atencion 24/7 para destape de alcantarillado, desagues y urgencias sanitarias cerca de ${zona.nombre}, ${zona.comuna}.`,
-    provider: {
-      "@type": "LocalBusiness",
-      name: siteConfig.name,
-      telephone: siteConfig.phoneDisplay,
-      url: siteConfig.siteUrl,
-    },
+    provider: businessReference,
   }).replace(/</g, "\\u003c");
 
   const breadcrumbSchema = JSON.stringify({

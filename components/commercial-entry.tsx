@@ -24,6 +24,10 @@ function CommercialForm({ mode }: {
         const url = commercialWhatsAppUrl(mode, fields);
         if (!url)
             return;
+        if (process.env.NEXT_PUBLIC_PREVIEW_SAFETY === "1") {
+            setOpened(true);
+            return;
+        }
         if (!conversionSubmitter.current(url)) return;
         trackCommercialFormEvent("commercial_whatsapp_click", mode);
         setOpened(true);
@@ -39,7 +43,9 @@ function CommercialForm({ mode }: {
     {<><p className="commercial-notice">{serviceTermsNoticeSummary} La movilización, diagnóstico y recursos ejecutados en terreno están sujetos a cobro según los términos. La atención depende de disponibilidad y confirmación del equipo.</p><details><summary>Leer términos y condiciones vigentes</summary><p>Referencia del texto: {TERMS_VERSION}</p>{serviceTerms.map(term => <p key={term}>{term}</p>)}<a href={TERMS_URL} target="_blank" rel="noopener noreferrer">Ver documento en el sitio (otra pestaña)</a></details><label className="commercial-consent"><input name="terms" type="checkbox" required checked={fields.terms} onChange={e => setFields({ ...fields, terms: e.target.checked })}/>Declaro haber leído y aceptado los términos y condiciones aplicables a la evaluación y prestación de servicios de Hidrourgencias SpA.</label></>}
     <p>Se abrirá WhatsApp con un mensaje preparado. Debes enviarlo manualmente. Abrir WhatsApp no confirma la recepción ni la aceptación del servicio por la empresa.</p>
     <button className="commercial-submit" type="submit" disabled={opened}>{mode === "urgent" ? "ENVIAR SOLICITUD URGENTE POR WHATSAPP" : "SOLICITAR COTIZACIÓN POR WHATSAPP"}</button>
-    {opened && <p role="status">Mensaje preparado. Completa el envío en WhatsApp. Esto no acredita un envío confirmado; si necesitas reintentar, cierra y vuelve a abrir el formulario.</p>}
+    {opened && <p role="status">{process.env.NEXT_PUBLIC_PREVIEW_SAFETY === "1"
+      ? "Solicitud simulada. No se envió a WhatsApp."
+      : "Mensaje preparado. Completa el envío en WhatsApp. Esto no acredita un envío confirmado; si necesitas reintentar, cierra y vuelve a abrir el formulario."}</p>}
   </form>;
 }
 export function CommercialEntry({ pathname }: {
@@ -86,7 +92,7 @@ export function CommercialEntry({ pathname }: {
     if (excluded)
         return null;
     return <>
-    <nav className={`commercial-reopen${pathname === "/" ? " commercial-reopen--home" : ""}`} aria-label="Solicitar atención"><button onClick={() => openCommercialEntry("urgent")}>Urgencia 24/7</button><button onClick={() => openCommercialEntry("quote")}>Cotizar</button></nav>
+    {pathname !== "/" && <nav className={`commercial-reopen${pathname === "/" ? " commercial-reopen--home" : ""}`} aria-label="Solicitar atención"><button onClick={() => openCommercialEntry("urgent")}>Urgencia 24/7</button><button onClick={() => openCommercialEntry("quote")}>Cotizar</button></nav>}
     <dialog className="commercial-dialog" ref={dialog} aria-labelledby="commercial-title" onClose={() => previousFocus.current?.focus()} onClick={e => { if (e.target === e.currentTarget)
         dialog.current?.close(); }}>
       <header><h2 id="commercial-title">{mode === "welcome" ? "¿Cómo podemos ayudarte?" : mode === "urgent" ? "Tengo una urgencia sanitaria" : "Consultar o solicitar cotización"}</h2><button autoFocus type="button" onClick={() => dialog.current?.close()} aria-label="Cerrar acceso comercial">Cerrar ×</button></header>

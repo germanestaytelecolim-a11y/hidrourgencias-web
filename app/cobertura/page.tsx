@@ -7,14 +7,18 @@ import { SocialProofLinksSection } from "@/components/SocialProofLinksSection";
 import { getPrimaryTerritorialLandings } from "@/lib/comuna-landings";
 import { buildCanonicalUrl, createWhatsAppUrl } from "@/lib/site-config";
 import { getZonaSlugs, getZonaBySlug } from "@/lib/zonas-detalle";
+import { defaultOpenGraph } from "../shared-metadata";
+
+const canonical = buildCanonicalUrl("/cobertura");
 
 export const metadata: Metadata = {
-  title: "Cobertura Hidrourgencias | Comunas y sectores en Valparaiso",
+  title: "Cobertura sanitaria en comunas y sectores de Valparaíso",
   description:
-    "Cobertura territorial de Hidrourgencias SpA para destape de alcantarillado, hidrojet y urgencias sanitarias en comunas y sectores de la Region de Valparaiso.",
+    "Cobertura territorial de Hidrourgencias SpA para destape de alcantarillado, hidrojet y urgencias sanitarias en comunas y sectores de la Región de Valparaíso.",
   alternates: {
-    canonical: buildCanonicalUrl("/cobertura"),
+    canonical,
   },
+  openGraph: { ...defaultOpenGraph, url: canonical },
   robots: {
     index: true,
     follow: true,

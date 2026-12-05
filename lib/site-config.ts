@@ -3,7 +3,7 @@
   siteUrl: "https://hidrourgencias.cl",
   phone: "56940918672",
   phoneDisplay: "+56 9 4091 8672",
-  phoneHref: "tel:+56940918672",
+  phoneHref: process.env.NEXT_PUBLIC_PREVIEW_SAFETY === "1" ? "#preview-llamada-simulada" : "tel:+56940918672",
   email: "hidrourgencias@gmail.com",
   emailSubject: "Solicitud de servicio - Hidrourgencias SpA",
   emailBody: `Hola, necesito solicitar información o atención para un servicio.
@@ -31,6 +31,7 @@ export const GOOGLE_REVIEWS_URL =
   "https://www.google.com/search?sca_esv=4ab3cf3b309b04c5&q=Destapes+de+alcantarillado+Vi%C3%B1a+del+Mar&sa=X&sqi=2&ved=2ahUKEwik-aSXqu-UAxUis5UCHViNGEwQ1QJ6BAgpEAE&biw=1280&bih=665&dpr=1.5#sv=CAESzQEKuQEStgEKd0FNbjMteVE5TG9uWmZWLTduU2ZPMnpUVjBRUklKRk8xeXJDZFN0S2RwVnRVUHJZbFJuTlJ3Z0RhakFRaDFKWTdEM2FsdW5OOFFvaEhOOFEzdnRNVWxVTXRwNDEzYTdDMXdLTU9xaEdFZlJpLTQyRk5mWkU4T0s0EhdSM3dpYXRtOU81bmMxc1FQLXVmM2dBYxoiQUpLTEZtSVNPUUI2SDJNNHRNbVplNnpQYl80dHBsZDQ0dxIEODA1MRoBMyoAMAA4AUAAGAAg1JbA1ARKAhAC";
 
 export function createDirectWhatsAppUrl(message: string) {
+  if (process.env.NEXT_PUBLIC_PREVIEW_SAFETY === "1") return "#preview-whatsapp-simulado";
   return `https://wa.me/${siteConfig.phone}?text=${encodeURIComponent(message)}`;
 }
 
@@ -247,6 +248,7 @@ export const serviceCatalog: ServiceCatalogItem[] = [
 ];
 
 export function createMailToUrl() {
+  if (process.env.NEXT_PUBLIC_PREVIEW_SAFETY === "1") return "#preview-correo-simulado";
   return `mailto:${siteConfig.email}?subject=${encodeURIComponent(siteConfig.emailSubject)}&body=${encodeURIComponent(siteConfig.emailBody)}`;
 }
 

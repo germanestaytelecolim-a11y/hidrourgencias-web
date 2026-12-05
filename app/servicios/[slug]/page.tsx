@@ -1,3 +1,5 @@
+import { CommercialBrief } from "@/components/commercial-brief";
+import { businessReference } from "@/lib/site-structured-data";
 import { getZonaPath } from "@/lib/territorial-canonical";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -96,11 +98,7 @@ export default async function ServicioPage({ params }: Props) {
         serviceType: "Videoinspección sanitaria y análisis técnico de redes de alcantarillado y desagües",
         description:
           "Servicio de revisión sanitaria para evaluar redes de alcantarillado, cámaras, desagües y condiciones críticas antes de comprar, vender o arrendar una propiedad.",
-        provider: {
-          "@type": "LocalBusiness",
-          name: "Hidrourgencias SpA",
-          url: "https://hidrourgencias.cl",
-        },
+        provider: businessReference,
         areaServed: [
           "Viña del Mar",
           "Valparaíso",
@@ -140,7 +138,7 @@ export default async function ServicioPage({ params }: Props) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center rounded-full bg-emerald-500 px-6 py-3 text-sm font-bold text-white transition hover:bg-emerald-600"
               >
-                WhatsApp servicio inmediato
+                {["mantencion-preventiva-redes", "analisis-tecnico-propiedad-redes-sanitarias", "limpieza-fachadas-hidrolavado-superficies"].includes(servicio.slug) ? "Solicitar cotización" : "Solicitar atención por WhatsApp"}
               </a>
               <a
                 href={callHref}
@@ -170,6 +168,7 @@ export default async function ServicioPage({ params }: Props) {
         <p>{servicio.summary}</p>
         <ServiceTermsNotice tone="dark" className="mt-7 max-w-4xl" />
       </LandingVisualHero>
+      <CommercialBrief slug={servicio.slug} />
 
       {isPilotService ? (
         <ConversionExperience context={{ service: servicio.navLabel, sourcePath: `/servicios/${servicio.slug}` }} />

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { previewSafetyEnabled } from "@/lib/preview-safety";
 
 import {
   createSignedState,
@@ -10,6 +11,7 @@ import {
 export const runtime = "nodejs";
 
 export function GET(request: NextRequest) {
+  if (previewSafetyEnabled()) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   const clientId = getGitHubClientId();
   const clientSecret = getGitHubClientSecret();
 

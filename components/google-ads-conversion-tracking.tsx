@@ -2,6 +2,7 @@ const GOOGLE_ADS_CONVERSION_ID = "AW-16486513262";
 const GOOGLE_ADS_PHONE_CONVERSION_SEND_TO = "AW-16486513262/KXWbCKyknqoZEO70sLU9";
 
 export function GoogleAdsConversionTracking() {
+  if (process.env.NEXT_PUBLIC_PREVIEW_SAFETY === "1") return null;
   const trackingScript = `
 (function(){
   var id='${GOOGLE_ADS_CONVERSION_ID}';

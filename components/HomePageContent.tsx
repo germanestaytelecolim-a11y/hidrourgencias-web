@@ -3,36 +3,28 @@ import { HomeCoverageBoard, HomeEvidence } from "@/components/home-visual-eviden
 import { VideosTecnicos } from "@/components/VideosTecnicos";
 import { trackCommercialEvent } from "@/lib/conversion";
 import type { Metadata } from "next";
-import {
-  ClipboardCheck,
-  FileText,
-  Wrench,
-  ShieldCheck,
-  ArrowUpRight,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { HomeEquipment } from "@/components/home-equipment";
+import { equipmentNames } from "@/lib/home-equipment";
 import { HeroUrgencias } from "@/components/HeroUrgencias";
 import { ServiciosGrid } from "@/components/ServiciosGrid";
 import { ProcesoOperativo } from "@/components/ProcesoOperativo";
-import { CasosReales, type HomeCaseStudy } from "@/components/CasosReales";
+import { CasosReales, type HomeCaseCard } from "@/components/CasosReales";
 import {
   HomeLeadPaths,
+  HomeMobileBar,
   HomeWhatsAppLink,
 } from "@/components/home-contact";
 import {
   HomeServiceFinder,
   type HomeCoverage,
 } from "@/components/home-service-finder";
-import { WhatsAppLeadFormModal } from "@/components/whatsapp-lead-form-modal";
+import type { BlogPost } from "@/lib/blog-data";
 import type {
-  CmsClientItem,
-  CmsCommercialBlock,
-  CmsEquipmentItem,
   CmsFeaturedService,
-  CmsGalleryEntry,
   CmsHomeSettings,
   CmsVideoEntry,
 } from "@/lib/cms-content";
-import type { PublicWorkCaseDto } from "@/lib/admin/public-work-cases";
 import {
   GOOGLE_REVIEWS_URL,
   buildCanonicalUrl,
@@ -45,14 +37,9 @@ const siteUrl = siteConfig.siteUrl;
 export type HomePageCmsContent = {
   homeSettings: CmsHomeSettings;
   featuredServices: CmsFeaturedService[];
-  equipmentItems: CmsEquipmentItem[];
-  clients: CmsClientItem[];
-  commercialBlocks: CmsCommercialBlock[];
-  galleryItems: CmsGalleryEntry[];
   videos: CmsVideoEntry[];
-  cases: HomeCaseStudy[];
-  adminCases: PublicWorkCaseDto[];
-  blogPosts: Array<{ slug: string; title: string }>;
+  cases: HomeCaseCard[];
+  blogPosts: Pick<BlogPost, "slug" | "title">[];
   coverage: HomeCoverage;
 };
 
@@ -68,7 +55,6 @@ export const metadata: Metadata = {
   keywords: [
     "destape de alcantarillado",
     "destape de desagües",
-    "hidrojet 4000 PSI",
     "urgencias sanitarias 24/7",
     "mantención de alcantarillado",
     "videoinspección sanitaria",
@@ -116,29 +102,6 @@ export const metadata: Metadata = {
   },
 };
 
-const differentiators = [
-  {
-    icon: ClipboardCheck,
-    title: "Diagnóstico antes de intervenir",
-    text: "Distinguimos un desagüe puntual de un ramal, una red o una cámara de alcantarillado para definir el alcance.",
-  },
-  {
-    icon: Wrench,
-    title: "Maquinaria según la obstrucción",
-    text: "Seleccionamos máquina eléctrica, hidrojet o videoinspección según diámetro, acceso, material y factibilidad.",
-  },
-  {
-    icon: FileText,
-    title: "Evidencia para decidir",
-    text: "Fotografías, registros audiovisuales e informe técnico cuando corresponda al servicio acordado.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Continuidad operativa",
-    text: "Recomendaciones preventivas y seguimiento cuando aplica para administraciones, restaurantes, empresas e instituciones.",
-  },
-];
-
 export default function HomePage({ cmsContent }: HomePageContentProps) {
   const schema = JSON.stringify({
     "@context": "https://schema.org",
@@ -147,6 +110,12 @@ export default function HomePage({ cmsContent }: HomePageContentProps) {
     url: siteUrl,
     description: metadata.description,
     about: serviceCatalog.map((service) => service.title),
+    hasPart: {
+      "@type": "WebPageElement",
+      "@id": siteUrl + "/#especialidad-sanitaria",
+      name: "Equipamiento para cada problema sanitario",
+      mentions: equipmentNames.map((name) => ({ "@type": "Thing", name })),
+    },
   }).replace(/</g, "\\u003c");
   return (
     <main id="contenido" className="home-page">
@@ -155,40 +124,13 @@ export default function HomePage({ cmsContent }: HomePageContentProps) {
         dangerouslySetInnerHTML={{ __html: schema }}
       />
       <HeroUrgencias settings={cmsContent?.homeSettings} />
-      <HomeServiceFinder
-        areas={cmsContent?.coverage.areas ?? []}
-        routes={cmsContent?.coverage.routes ?? []}
-      />
       <HomeLeadPaths />
       <ServiciosGrid services={cmsContent?.featuredServices} />
+      <HomeEquipment />
+      <HomeServiceFinder areas={cmsContent?.coverage.areas ?? []} routes={cmsContent?.coverage.routes ?? []} />
       <HomeCoverageBoard areas={cmsContent?.coverage.areas ?? []} />
       <HomeEvidence />
       <VideosTecnicos videos={cmsContent?.videos} />
-      <section
-        id="especialidad-sanitaria"
-        className="home-section home-difference"
-        aria-labelledby="home-difference-title"
-      >
-        <div className="home-section-heading">
-          <p className="home-eyebrow">Criterio técnico y respaldo</p>
-          <h2 id="home-difference-title">
-            Por qué Hidrourgencias no es un destape convencional
-          </h2>
-          <p>
-            Intervención técnica orientada a restablecer la operación sanitaria
-            y entregar respaldo claro para la toma de decisiones.
-          </p>
-        </div>
-        <div className="home-difference-grid">
-          {differentiators.map((item) => (
-            <article key={item.title}>
-              <item.icon size={24} aria-hidden="true" />
-              <h3>{item.title}</h3>
-              <p>{item.text}</p>
-            </article>
-          ))}
-        </div>
-      </section>
       <ProcesoOperativo />
       <section
         id="opiniones"
@@ -197,7 +139,7 @@ export default function HomePage({ cmsContent }: HomePageContentProps) {
       >
         <div className="home-section-heading">
           <p className="home-eyebrow">Respaldo verificable</p>
-          <h2 id="home-trust-title">Revisa la evidencia, conoce el trabajo</h2>
+          <h2 id="home-trust-title">Casos, opiniones y respaldo técnico</h2>
           <p>
             Consulta opiniones publicadas, antecedentes de intervenciones y el
             alcance del respaldo técnico disponible.
@@ -230,21 +172,18 @@ export default function HomePage({ cmsContent }: HomePageContentProps) {
           <summary>Guías técnicas para administradores y propietarios</summary>
           <div>
             {(cmsContent?.blogPosts ?? []).map((post) => (
-                <Link
-                  key={post.slug}
-                  href={`/blog/${post.slug}`}
-                  className="home-text-link"
-                >
-                  {post.title}
-                </Link>
-              ))}
+              <Link
+                key={post.slug}
+                href={`/blog/${post.slug}`}
+                className="home-text-link"
+              >
+                {post.title}
+              </Link>
+            ))}
           </div>
         </details>
       </section>
-      <CasosReales
-        cases={cmsContent?.cases}
-        adminCases={cmsContent?.adminCases}
-      />
+      <CasosReales cases={cmsContent?.cases} />
       <section id="contacto" className="home-final">
         <div className="home-section">
           <p className="home-eyebrow">Urgencias 24/7 · Servicios programados</p>
@@ -267,7 +206,7 @@ export default function HomePage({ cmsContent }: HomePageContentProps) {
           </div>
         </div>
       </section>
-      <WhatsAppLeadFormModal />
+      <HomeMobileBar />
     </main>
   );
 }

@@ -1,17 +1,15 @@
 "use client";
 
-import Link from "next/link";
-
 import { useEffect, useState, type ReactNode } from "react";
-import { Music2, MessageCircle, ArrowUpRight } from "lucide-react";
+import { Music2, MessageCircle, ArrowUpRight, Building2 } from "lucide-react";
 import {
   captureCampaignParams,
+  carryCampaignToContact,
   trackCommercialEvent,
   type LeadType,
 } from "@/lib/conversion";
-import { openWhatsAppLeadForm } from "@/components/whatsapp-lead-form-modal";
 import { homeLeadMessage } from "@/lib/home-services";
-import { createWhatsAppUrl, siteConfig } from "@/lib/site-config";
+import { siteConfig } from "@/lib/site-config";
 
 export function HomeWhatsAppLink({
   children,
@@ -30,18 +28,24 @@ export function HomeWhatsAppLink({
   commune?: string;
   sector?: string;
 }) {
+  const context = new URLSearchParams({ tipo: type, cta: location });
+  if (service || commune || sector) context.set("origen", homeLeadMessage(type, service, commune, sector));
+  const href = "/contacto#" + context.toString();
   return (
     <a
-      href={createWhatsAppUrl(homeLeadMessage(type, service, commune, sector))}
-      target="_blank"
-      rel="noopener noreferrer"
+      href={href}
       className={className}
       data-whatsapp-lead-trigger="true"
       data-lead-type={type}
       data-cta-location={location}
       onClick={(event) => {
-        event.preventDefault();
-        openWhatsAppLeadForm();
+        captureCampaignParams();
+        if (!window.location.search || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const destination = carryCampaignToContact(href, window.location.search);
+        if (destination !== href) {
+          event.preventDefault();
+          window.location.assign(destination);
+        }
       }}
     >
       {children}
@@ -51,70 +55,24 @@ export function HomeWhatsAppLink({
 
 export function HomeLeadPaths() {
   return (
-    <section
-      id="atencion"
-      className="home-section home-paths"
-      aria-labelledby="home-paths-title"
-    >
+    <section id="atencion" className="home-section home-paths" aria-labelledby="home-paths-title">
       <div className="home-section-heading">
-        <p className="home-eyebrow">Urgencia o planificación</p>
-        <h2 id="home-paths-title">
-          Una coordinación distinta para cada necesidad
-        </h2>
+        <h2 id="home-paths-title">Atención inmediata o trabajo programado</h2>
       </div>
       <div className="home-two-columns">
         <article id="urgencias" className="home-path">
-          <p className="home-eyebrow">Atención sanitaria · 24/7</p>
-          <h3>Resolver una urgencia</h3>
-          <p>
-            Rebalse, retorno de aguas servidas, cámara de alcantarillado
-            colapsada o desagüe sin evacuación.
-          </p>
-          <p className="home-request">
-            Envía comuna, dirección, síntoma, punto afectado y fotos o videos.
-            En empresas o comunidades, indica tu nombre y cargo.
-          </p>
-          <HomeWhatsAppLink location="home_emergency">
-            <MessageCircle size={18} aria-hidden="true" /> Solicitar atención
-          </HomeWhatsAppLink>
-          <button
-            type="button"
-            className="home-text-link"
-            onClick={() => {
-              trackCommercialEvent("select_emergency", {
-                cta_location: "home_form",
-              });
-              openWhatsAppLeadForm();
-            }}
-          >
-            Completar formulario de urgencia
-          </button>
+          <div className="home-path-label"><MessageCircle size={17} aria-hidden="true" /> Urgencias 24/7</div>
+          <h3>Resolver un rebalse o un tapón</h3>
+          <p>Si el agua retorna o varios desagües dejan de evacuar, indica qué puntos están afectados y en qué comuna estás.</p>
+          <HomeWhatsAppLink location="home_emergency">Solicitar atención urgente <ArrowUpRight size={17} aria-hidden="true" /></HomeWhatsAppLink>
         </article>
         <article id="mantencion-b2b" className="home-path">
-          <p className="home-eyebrow">Administraciones y empresas</p>
-          <h3>Programar mantención o evaluación</h3>
-          <p>
-            Hidrojet, limpieza de cámaras de alcantarillado, videoinspección y
-            evaluación de propiedades para cuidar la continuidad operativa.
-          </p>
-          <p className="home-request">
-            Indica tipo de instalación, comuna, cantidad de cámaras de
-            alcantarillado o redes, fecha estimada, contacto y necesidad de
-            informe.
-          </p>
-          <HomeWhatsAppLink
-            type="maintenance"
-            location="home_b2b"
-            className="home-button home-button--blue"
-          >
-            Cotizar mantenimiento <ArrowUpRight size={18} aria-hidden="true" />
+          <div className="home-path-label"><Building2 size={17} aria-hidden="true" /> Administraciones y empresas</div>
+          <h3>Programar mantención o diagnóstico</h3>
+          <p>Coordinamos la revisión de cámaras y redes verticales y horizontales en edificios, condominios e instalaciones comerciales.</p>
+          <HomeWhatsAppLink type="maintenance" location="home_b2b" className="home-button home-button--blue">
+            Solicitar cotización <ArrowUpRight size={17} aria-hidden="true" />
           </HomeWhatsAppLink>
-          <Link
-            className="home-text-link"
-            href="/servicios/analisis-tecnico-propiedad-redes-sanitarias"
-          >
-            Evaluación sanitaria de propiedades
-          </Link>
         </article>
       </div>
     </section>
@@ -123,6 +81,14 @@ export function HomeLeadPaths() {
 
 export function HomeMobileBar() {
   const [editing, setEditing] = useState(false);
+  const [heroVisible, setHeroVisible] = useState(true);
+  useEffect(() => {
+    const actions = document.querySelector(".home-hero .home-actions");
+    if (!actions) return;
+    const observer = new IntersectionObserver(([entry]) => setHeroVisible(entry.isIntersecting));
+    observer.observe(actions);
+    return () => observer.disconnect();
+  }, []);
   useEffect(() => {
     captureCampaignParams();
     function update() {
@@ -147,7 +113,7 @@ export function HomeMobileBar() {
   return (
     <nav
       className="home-mobile-bar"
-      hidden={editing}
+      hidden={editing || heroVisible}
       aria-label="Contacto rápido"
       data-conversion-mobile-bar
     >

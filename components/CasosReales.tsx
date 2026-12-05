@@ -2,20 +2,10 @@ import Link from "next/link";
 import Image from "next/image";
 import type { CaseStudy } from "@/lib/case-studies";
 import type { PublicWorkCaseDto } from "@/lib/admin/public-work-cases";
+import { isLocalAdminMedia } from "@/lib/admin/media-url";
 import { trackCommercialEvent } from "@/lib/conversion";
 
-export type HomeCaseStudy = Pick<
-  CaseStudy,
-  "slug" | "title" | "city" | "problem" | "equipment" | "result" | "featuredImage"
-> & { client: Pick<CaseStudy["client"], "name"> };
-
-export function CasosReales({
-  cases = [],
-  adminCases = [],
-}: {
-  cases?: HomeCaseStudy[];
-  adminCases?: PublicWorkCaseDto[];
-}) {
+export function selectHomeCaseCards(cases: CaseStudy[], adminCases: PublicWorkCaseDto[]) {
   // Published CMS cases have priority; deduplicate the legacy catalogue by slug.
   const recent = adminCases.slice(0, 3).map((item) => {
     const cover = item.media.find((asset) => asset.isCover) ?? item.media[0];
@@ -26,11 +16,11 @@ export function CasosReales({
       problem: item.problem,
       method: item.intervention,
       result: item.result,
-      image: cover?.thumbnailUrl || cover?.url,
+      image: cover?.thumbnailUrl || cover?.url || null,
       alt: cover?.altText || item.title,
     };
   });
-  const visible = [
+  return [
     ...recent,
     ...cases
       .filter((item) => !recent.some((other) => other.slug === item.slug))
@@ -44,12 +34,17 @@ export function CasosReales({
         image: /\/images\/(servicios\/heroes\/|hero-)|\/default[ (]/.test(
           item.featuredImage,
         )
-          ? undefined
+          ? null
           : item.featuredImage,
         alt: item.title,
       })),
   ].slice(0, 3);
-  if (!visible.length) return null;
+}
+
+export type HomeCaseCard = ReturnType<typeof selectHomeCaseCards>[number];
+
+export function CasosReales({ cases = [] }: { cases?: HomeCaseCard[] }) {
+  if (!cases.length) return null;
   return (
     <section
       id="casos"
@@ -61,12 +56,13 @@ export function CasosReales({
         <h2 id="home-cases-title">Resultados comprobables en terreno</h2>
       </div>
       <div className="home-cases-grid">
-        {visible.map((item) => (
+        {cases.map((item) => (
           <article key={item.slug} className="home-case">
             {item.image && (
               <div className="home-case-image">
                 <Image
                   src={item.image}
+                  unoptimized={isLocalAdminMedia(item.image)}
                   alt={item.alt}
                   fill
                   sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"

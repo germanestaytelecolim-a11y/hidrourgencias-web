@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { isVercelPreview, previewPostgresOptions, previewSafetyEnabled, previewStaticOnly } from "./lib/preview-safety";
 import { mantaguaCanonicalPaths, resolveTerritorialPath, territorialCanonicalPaths } from "./lib/territorial-canonical";
 
 // Critical redirect map:
@@ -190,7 +191,18 @@ const adminNoStoreHeader = {
   value: "no-store, max-age=0",
 };
 
+const staticPreview = previewStaticOnly();
+const preview = previewSafetyEnabled() || staticPreview;
+if (preview) {
+  if (!isVercelPreview()) throw new Error("El build aislado requiere el entorno Vercel Preview.");
+  if (!staticPreview && (process.env.POSTGRES_URL || process.env.DATABASE_URL)) previewPostgresOptions(process.env);
+}
+
 const nextConfig: NextConfig = {
+  ...(preview ? { env: {
+    NEXT_PUBLIC_PREVIEW_SAFETY: "1",
+    ...(staticPreview ? { NEXT_PUBLIC_PREVIEW_STATIC_ONLY: "1" } : {}),
+  } } : {}),
   poweredByHeader: false,
   compress: true,
   skipProxyUrlNormalize: true,
@@ -200,7 +212,7 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 31536000,
-    remotePatterns: [
+    remotePatterns: preview ? [] : [
       {
         protocol: "https",
         hostname: "*.public.blob.vercel-storage.com",
@@ -212,6 +224,16 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      ...(preview ? [{
+        source: "/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          {
+            key: "Content-Security-Policy",
+            value: "script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; frame-src 'none'; form-action 'self'; object-src 'none'; base-uri 'self'",
+          },
+        ],
+      }] : []),
       {
         source: "/:path*",
         headers: [

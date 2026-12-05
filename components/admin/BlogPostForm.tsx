@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { isLocalAdminMedia } from "@/lib/admin/media-url";
 import { useRouter } from "next/router";
 
 import { adminCommunes, adminServices } from "@/lib/admin/options";
@@ -140,11 +141,11 @@ export function BlogPostForm({ initialPost }: { initialPost?: AdminBlogPost | nu
         {uploading ? <p className="text-sm font-bold text-sky-900">Subiendo imágenes...</p> : null}
         <TextField name="coverImageDisplay" label="Imagen de portada" value={coverImage} onChange={setCoverImage} placeholder="/images/..." />
         <TextField name="coverAltDisplay" label="Descripción de portada" value={coverAlt} onChange={setCoverAlt} />
-        {coverImage ? <Image src={coverImage} alt={coverAlt || "Portada del artículo"} width={720} height={405} className="aspect-video w-full rounded-2xl object-cover" /> : null}
+        {coverImage ? <Image src={coverImage} unoptimized={isLocalAdminMedia(coverImage)} alt={coverAlt || "Portada del artículo"} width={720} height={405} className="aspect-video w-full rounded-2xl object-cover" /> : null}
         <div className="grid gap-3">
           {gallery.map((asset, index) => (
             <div key={asset.id} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-[7rem_1fr]">
-              <Image src={asset.thumbnailUrl || asset.url} alt={asset.altText} width={320} height={220} className="h-28 w-full rounded-xl object-cover sm:h-full" />
+              <Image src={asset.thumbnailUrl || asset.url} unoptimized={isLocalAdminMedia(asset.thumbnailUrl || asset.url)} alt={asset.altText} width={320} height={220} className="h-28 w-full rounded-xl object-cover sm:h-full" />
               <div className="grid gap-2">
                 <TextField
                   name={`caption-display-${asset.id}`}
@@ -206,7 +207,7 @@ export function BlogPostForm({ initialPost }: { initialPost?: AdminBlogPost | nu
             <button type="button" onClick={() => setPreviewOpen(false)} className="float-right min-h-11 rounded-xl bg-slate-100 px-3 font-black">Cerrar</button>
             <p className="mt-10 text-xs font-black uppercase tracking-[0.18em] text-sky-700">Vista previa</p>
             <h2 className="mt-3 text-2xl font-black">{(document.querySelector("[name='title']") as HTMLInputElement | null)?.value || "Artículo"}</h2>
-            {coverImage ? <Image src={coverImage} alt={coverAlt || "Portada"} width={720} height={405} className="mt-4 aspect-video w-full rounded-2xl object-cover" /> : null}
+            {coverImage ? <Image src={coverImage} unoptimized={isLocalAdminMedia(coverImage)} alt={coverAlt || "Portada"} width={720} height={405} className="mt-4 aspect-video w-full rounded-2xl object-cover" /> : null}
             <p className="mt-4 text-slate-700">{(document.querySelector("[name='summary']") as HTMLTextAreaElement | null)?.value}</p>
             <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-700">{(document.querySelector("[name='content']") as HTMLTextAreaElement | null)?.value}</p>
           </article>

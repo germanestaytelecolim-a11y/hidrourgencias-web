@@ -1,8 +1,9 @@
+import { CommercialBrief } from "@/components/commercial-brief";
+import { businessReference } from "@/lib/site-structured-data";
 import { isRoutineCoverage, coverageLocationLabel } from "@/lib/coverage-scope";
 import { getZonaPath } from "@/lib/territorial-canonical";
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
 import {
   AlarmClock,
   ChevronDown,
@@ -181,12 +182,7 @@ export function ComunaLandingPage({ landing }: Props) {
             "@type": "City",
             name: "Concón",
           },
-          provider: {
-            "@type": "LocalBusiness",
-            name: siteConfig.name,
-            telephone: siteConfig.phoneDisplay,
-            url: siteConfig.siteUrl,
-          },
+          provider: businessReference,
           url: `${siteConfig.siteUrl}/${landing.slug}`,
           description: landing.metaDescription,
         }
@@ -195,13 +191,7 @@ export function ComunaLandingPage({ landing }: Props) {
           "@type": "Service",
           serviceType: presentation.schemaServiceType,
           areaServed: [landing.comuna, ...coverageZones.filter(isRoutineCoverage)],
-          provider: {
-            "@type": "LocalBusiness",
-            name: siteConfig.name,
-            areaServed: landing.comuna,
-            telephone: siteConfig.phoneDisplay,
-            url: `${siteConfig.siteUrl}/${landing.slug}`,
-          },
+          provider: businessReference,
           description: landing.metaDescription,
         };
 
@@ -228,9 +218,9 @@ export function ComunaLandingPage({ landing }: Props) {
 
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
-      <Script id={`${landing.slug}-faq-schema`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqSchema }} />
-      <Script id={`${landing.slug}-service-schema`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serviceSchema }} />
-      <Script id={`${landing.slug}-breadcrumb-schema`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbSchema }} />
+      <script id={`${landing.slug}-faq-schema`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqSchema }} />
+      <script id={`${landing.slug}-service-schema`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: serviceSchema }} />
+      <script id={`${landing.slug}-breadcrumb-schema`} type="application/ld+json" dangerouslySetInnerHTML={{ __html: breadcrumbSchema }} />
 
       <nav aria-label="Migas de pan" className="mb-6 flex items-center gap-2 text-sm">
         <Link href="/" className="inline-flex items-center text-sm font-semibold text-sky-700 hover:text-sky-800">
@@ -305,6 +295,8 @@ export function ComunaLandingPage({ landing }: Props) {
         </div>
       </section>
       )}
+
+      <CommercialBrief slug={landing.slug} />
 
       {isPilotLanding ? (
         <ConversionExperience

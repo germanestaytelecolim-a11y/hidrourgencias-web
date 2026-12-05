@@ -1,3 +1,5 @@
+import { CommercialBrief } from "@/components/commercial-brief";
+import { businessReference } from "@/lib/site-structured-data";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, PhoneCall, ShieldCheck, Wrench } from "lucide-react";
@@ -144,12 +146,7 @@ export function SeoServiceAreaLanding({ route }: Props) {
     name: h1,
     serviceType: exclusiveIntent?.service ?? route.service.nombre,
     areaServed: [route.sector, route.comuna.comuna],
-    provider: {
-      "@type": "LocalBusiness",
-      name: siteConfig.name,
-      telephone: siteConfig.phoneDisplay,
-      url: siteConfig.siteUrl,
-    },
+    provider: businessReference,
     description:
       exclusiveIntent?.description ??
       `${route.service.nombre} en ${route.sector}, ${route.comuna.comuna}, con equipos RIDGID, hidrojet y atencion 24/7.`,
@@ -241,6 +238,7 @@ export function SeoServiceAreaLanding({ route }: Props) {
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <CommercialBrief slug={route.slug} />
         <section className="brand-card rounded-3xl p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sky-700">Lectura territorial</p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-950">{content.localHeading}</h2>

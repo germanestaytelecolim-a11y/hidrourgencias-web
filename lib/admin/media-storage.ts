@@ -4,6 +4,9 @@ import { randomUUID } from "node:crypto";
 
 import { put } from "@vercel/blob";
 
+import { previewSafetyEnabled } from "@/lib/preview-safety";
+import { localAdminMediaPath } from "@/lib/admin/media-url";
+
 const allowedMimeTypes = new Map([
   ["image/jpeg", "jpg"],
   ["image/png", "png"],
@@ -30,6 +33,7 @@ export function validateImageFile(file: File) {
 }
 
 export async function storeAdminImage(file: File) {
+  if (previewSafetyEnabled()) throw new Error("Cargas de medios deshabilitadas en Preview.");
   const validation = validateImageFile(file);
   if (validation) {
     throw new Error(validation);
@@ -61,8 +65,8 @@ export async function storeAdminImage(file: File) {
   await fs.writeFile(path.join(mediaDir, filename), buffer);
 
   return {
-    url: `/api/admin/media/file/${filename}`,
-    thumbnailUrl: `/api/admin/media/file/${filename}`,
+    url: localAdminMediaPath + filename,
+    thumbnailUrl: localAdminMediaPath + filename,
   };
 }
 

@@ -1,5 +1,7 @@
+import { businessReference } from "@/lib/site-structured-data";
 import type { Metadata } from "next";
 import Image from "next/image";
+import { isLocalAdminMedia } from "@/lib/admin/media-url";
 import Link from "next/link";
 import { ExternalLink, PhoneCall } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -376,8 +378,8 @@ Descripción:`);
     datePublished: workCase.publishedAt,
     dateModified: workCase.publishedAt ? workCase.updatedAt : undefined,
     mainEntityOfPage: buildCanonicalUrl(`/casos-de-exito/${workCase.slug}`),
-    author: { "@type": "Organization", name: siteConfig.name },
-    publisher: { "@type": "Organization", name: siteConfig.name },
+    author: businessReference,
+    publisher: businessReference,
   }).replace(/</g, "\\u003c");
 
   return (
@@ -399,7 +401,7 @@ Descripción:`);
         {cover ? (
           <div className="relative aspect-[4/3] bg-slate-100 sm:aspect-[16/7]">
             <Image
-              src={cover.url}
+              src={cover.url} unoptimized={isLocalAdminMedia(cover.url)}
               alt={cover.altText || `Evidencia fotografica de ${workCase.title}`}
               fill
               priority
@@ -432,7 +434,7 @@ Descripción:`);
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {workCase.media.map((asset) => (
                   <div key={asset.id} className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100">
-                    <Image src={asset.url} alt={asset.altText} fill sizes="(min-width: 640px) 45vw, 100vw" className="object-cover" />
+                    <Image src={asset.url} unoptimized={isLocalAdminMedia(asset.url)} alt={asset.altText} fill sizes="(min-width: 640px) 45vw, 100vw" className="object-cover" />
                   </div>
                 ))}
               </div>

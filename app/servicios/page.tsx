@@ -5,14 +5,18 @@ import { ArrowRight, PhoneCall, Wrench } from "@/components/icons";
 import { ServiceTermsNotice } from "@/components/service-terms";
 import { SocialProofLinksSection } from "@/components/SocialProofLinksSection";
 import { buildCanonicalUrl, createWhatsAppUrl, serviceCatalog, siteConfig } from "@/lib/site-config";
+import { defaultOpenGraph } from "../shared-metadata";
+
+const canonical = buildCanonicalUrl("/servicios");
 
 export const metadata: Metadata = {
-  title: "Servicios sanitarios Hidrourgencias | Destape, hidrojet y mantencion",
+  title: "Servicios sanitarios de destape, hidrojet y mantención",
   description:
-    "Servicios sanitarios especializados de Hidrourgencias SpA: destape de alcantarillado, hidrojet, videoinspeccion, mantencion preventiva y urgencias 24/7 en la Region de Valparaiso.",
+    "Servicios sanitarios especializados de Hidrourgencias SpA: destape de alcantarillado, hidrojet, videoinspección, mantención preventiva y urgencias 24/7 en la Región de Valparaíso.",
   alternates: {
-    canonical: buildCanonicalUrl("/servicios"),
+    canonical,
   },
+  openGraph: { ...defaultOpenGraph, url: canonical },
   robots: {
     index: true,
     follow: true,
