@@ -1,3 +1,4 @@
+import { businessReference } from "@/lib/site-structured-data";
 import type { Metadata } from "next";
 
 import { getCmsCaseEntries, getCmsHighlightedClients, getCmsWorkEntries, type CmsCaseEntry } from "@/lib/cms-content";
@@ -819,25 +820,14 @@ export function buildCaseStudySchemas(caseStudy: CaseStudy) {
         headline: caseStudy.h1,
         description: caseStudy.description,
         image: buildCanonicalUrl(caseStudy.featuredImage),
-        author: {
-          "@type": "Organization",
-          name: siteConfig.name,
-        },
-        publisher: {
-          "@type": "Organization",
-          name: siteConfig.name,
-        },
+        author: businessReference,
+        publisher: businessReference,
         mainEntityOfPage: url,
       },
       {
         "@type": "Service",
         name: caseStudy.serviceType,
-        provider: {
-          "@type": "LocalBusiness",
-          name: siteConfig.name,
-          telephone: siteConfig.phoneDisplay,
-          url: siteConfig.siteUrl,
-        },
+        provider: businessReference,
         areaServed: ["Viña del Mar", "Valparaíso", "Concón", "Quilpué", "Villa Alemana"],
       },
       {
@@ -866,13 +856,6 @@ export function buildCaseStudySchemas(caseStudy: CaseStudy) {
             item: url,
           },
         ],
-      },
-      {
-        "@type": "LocalBusiness",
-        name: siteConfig.name,
-        telephone: siteConfig.phoneDisplay,
-        url: siteConfig.siteUrl,
-        areaServed: ["Viña del Mar", "Valparaíso", "Concón", "Quilpué", "Villa Alemana"],
       },
     ],
   }).replace(/</g, "\\u003c");

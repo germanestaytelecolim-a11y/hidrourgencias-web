@@ -136,6 +136,7 @@ const servicios: ServicioPageData[] = [
     whenToRequest: ["Grasa en redes", "Sarro y sedimento", "Obstrucciones recurrentes", "Mantenimiento de edificios o comercio"],
     obstructionTypes: ["Grasa compactada", "Sarro adherido", "Sedimentos en colectores", "Perdida de capacidad hidraulica"],
     ctaMessage: "Necesito servicio hidrojet para limpiar una red sanitaria.",
+    metadataTitle: "Hidrojet para limpieza de redes sanitarias",
   },
   {
     slug: "destape-verticales",

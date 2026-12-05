@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { previewSafetyEnabled } from "@/lib/preview-safety";
 
 import {
   getGitHubClientId,
@@ -18,6 +19,7 @@ type GitHubTokenResponse = {
 };
 
 export async function GET(request: NextRequest) {
+  if (previewSafetyEnabled()) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   if (!getGitHubClientId() || !getGitHubClientSecret()) {
     return decapCallbackResponse("error", {
       message: missingGitHubOAuthConfigMessage,

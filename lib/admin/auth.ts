@@ -25,7 +25,13 @@ export function getCookieValue(cookieHeader: string | undefined, name: string) {
   if (!cookieHeader) return "";
   const cookies = cookieHeader.split(";").map((item) => item.trim());
   const match = cookies.find((item) => item.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.slice(name.length + 1)) : "";
+  if (!match) return "";
+
+  try {
+    return decodeURIComponent(match.slice(name.length + 1));
+  } catch {
+    return "";
+  }
 }
 
 export async function getRequestAdminContext(cookieHeader: string | undefined): Promise<AdminRequestContext | null> {

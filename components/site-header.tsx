@@ -11,8 +11,7 @@ import {
 
 import { StaticPicture } from "@/components/static-picture";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { openWhatsAppLeadForm } from "@/components/whatsapp-lead-form-modal";
-import { createWhatsAppUrl } from "@/lib/site-config";
+import { captureCampaignParams, carryCampaignToContact } from "@/lib/conversion";
 import {
   navigationCoverage,
   navigationPriorityServices,
@@ -20,10 +19,8 @@ import {
   navigationServiceGroups,
 } from "@/lib/navigation";
 
-const adminAccessHref = "/acceso-administradores-empresas";
-const whatsappHref = createWhatsAppUrl(
-  "Solicitud de servicio sanitario desde el encabezado del sitio.",
-);
+const buildingMaintenanceHref = "/servicios/mantencion-preventiva-redes";
+const whatsappHref = "/contacto#tipo=emergency&cta=site_header";
 const firstCoverageId = navigationCoverage[0]?.id ?? "";
 type DesktopPanelName = "services" | "coverage" | "resources";
 type MobileSectionName = DesktopPanelName;
@@ -172,17 +169,17 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
       ref={headerRef}
       data-site-header
       data-home-header={home || undefined}
-      className="site-header sticky top-0 z-50 border-b border-sky-100/90 bg-white/95 shadow-[0_18px_44px_-34px_rgba(8,56,95,0.82)]"
+      className="site-header sticky top-0 z-50 border-b border-sky-100 bg-white"
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6">
+      <div className="site-header__row">
         <Link
           href="/"
-          className="flex min-w-0 flex-1 items-center gap-3 lg:min-w-[18rem]"
+          className="site-header__brand" aria-label="Hidrourgencias SpA, inicio"
         >
-          <div className="relative h-14 w-14 flex-none overflow-hidden rounded-2xl border border-sky-100 bg-white p-1 shadow-lg shadow-sky-950/15 ring-4 ring-sky-100/60 sm:h-16 sm:w-16 lg:h-[4.5rem] lg:w-[4.5rem]">
+          <div className="site-header__logo">
             <StaticPicture
               src="/images/logo-hidrourgencias.jpg"
-              alt="Logo Hidrourgencias SpA"
+              alt=""
               width={80}
               height={80}
               fetchPriority="high"
@@ -191,23 +188,13 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
               className="h-full w-full object-cover"
             />
           </div>
-          <div className="min-w-0">
-            <p className="text-xl font-black tracking-tight text-slate-950 sm:text-2xl lg:whitespace-nowrap lg:text-[1.7rem] xl:text-3xl">
-              Hidrourgencias SpA
-            </p>
-            <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-sky-700 sm:block sm:text-xs">
-              Urgencias sanitarias 24/7 | Region de Valparaiso
-            </p>
-          </div>
+          <span className="site-header__brand-name">Hidrourgencias SpA</span>
         </Link>
 
         <nav
-          aria-label="Navegacion principal"
-          className="ml-auto hidden items-center gap-1 lg:flex"
+          aria-label="Navegación principal"
+          className="site-header__navigation hidden lg:flex"
         >
-          <Link href="/" className={linkClassName()}>
-            Inicio
-          </Link>
           <NavPanelButton
             label="Servicios"
             panel="services"
@@ -226,23 +213,24 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
             open={desktopPanel === "resources"}
             onToggle={toggleDesktop}
           />
-          <a href="#contacto" className={linkClassName()}>
+          <Link href="/contacto" prefetch={false} className={linkClassName()}>
             Contacto
-          </a>
+          </Link>
         </nav>
 
-        <div className="site-header__desktop-auxiliary ml-auto hidden items-center gap-2 lg:flex">
-          <a
-            href={adminAccessHref}
+        <div className="site-header__desktop-auxiliary hidden items-center gap-2 lg:flex">
+          <Link
+            href={buildingMaintenanceHref}
+            prefetch={false}
             className="site-header__admin-link brand-focus-ring rounded-full border border-sky-200 bg-sky-50 px-3 py-2 text-center text-xs font-black leading-tight text-sky-950 transition hover:bg-white"
           >
-            Acceso Administradores / Empresas
-          </a>
+            Mantención
+          </Link>
           <ThemeToggle
             compact
             className="site-header__theme-toggle h-10 w-10 px-0"
           />
-          <WhatsAppLink href={whatsappHref} openForm={home} />
+          <WhatsAppLink href={whatsappHref} />
         </div>
 
         <button
@@ -250,7 +238,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           type="button"
           data-mobile-menu-toggle
           aria-label={
-            mobileOpen ? "Cerrar menu principal" : "Abrir menu principal"
+            mobileOpen ? "Cerrar menú principal" : "Abrir menú principal"
           }
           aria-expanded={mobileOpen}
           aria-controls="mobile-navigation-panel"
@@ -299,7 +287,6 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
           setMobileCoverage((current) => (current === id ? null : id))
         }
         onNavigate={closeAll}
-        openWhatsAppForm={home}
       />
     </header>
   );
@@ -514,32 +501,22 @@ function DesktopResourcesPanel({
   );
 }
 
-function WhatsAppLink({
-  href,
-  openForm = false,
-  onNavigate,
-}: {
-  href: string;
-  openForm?: boolean;
-  onNavigate?: () => void;
-}) {
+function WhatsAppLink({ href, onNavigate }: { href: string; onNavigate?: () => void }) {
   return (
-    <a
-      href={href}
-      target={openForm ? undefined : "_blank"}
-      rel={openForm ? undefined : "noopener noreferrer"}
-      aria-label="Abrir WhatsApp de urgencias sanitarias"
-      className="brand-focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#06c286] px-3.5 py-2 text-xs font-black text-white shadow-lg shadow-emerald-500/30 transition hover:-translate-y-0.5 hover:bg-emerald-600"
-      data-whatsapp-lead-trigger={openForm ? "true" : undefined}
+    <a href={href}
+      className="brand-focus-ring site-header__urgent"
       onClick={(event) => {
-        if (!openForm) return;
-        event.preventDefault();
+        captureCampaignParams();
         onNavigate?.();
-        openWhatsAppLeadForm();
-      }}
-    >
-      <PhoneCall className="h-4 w-4" aria-hidden="true" />
-      WhatsApp 24/7
+        if (!window.location.search || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const destination = carryCampaignToContact(href, window.location.search);
+        if (destination !== href) {
+          event.preventDefault();
+          window.location.assign(destination);
+        }
+      }}>
+      <PhoneCall size={16} aria-hidden="true" />
+      Urgencias 24/7
     </a>
   );
 }
@@ -552,7 +529,6 @@ function MobileNavigation({
   onToggleSection,
   onToggleCoverage,
   onNavigate,
-  openWhatsAppForm,
 }: {
   open: boolean;
   section: MobileSectionName | null;
@@ -561,7 +537,6 @@ function MobileNavigation({
   onToggleSection: (section: MobileSectionName) => void;
   onToggleCoverage: (id: string) => void;
   onNavigate: () => void;
-  openWhatsAppForm: boolean;
 }) {
   return (
     <div
@@ -581,7 +556,7 @@ function MobileNavigation({
           <button
             type="button"
             data-mobile-menu-close
-            aria-label="Cerrar menu principal"
+            aria-label="Cerrar menú principal"
             onClick={onClose}
             onKeyDown={(event) => activateOnKeyboard(event, onClose)}
             className="brand-focus-ring inline-flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-950"
@@ -765,25 +740,27 @@ function MobileNavigation({
               </a>
             ))}
           </div>
-          <a
-            href="#contacto"
+          <Link
+            href="/contacto"
+            prefetch={false}
             onClick={onNavigate}
             className={linkClassName("block min-h-11")}
           >
             Contacto
-          </a>
-          <a
-            href={adminAccessHref}
+          </Link>
+          <Link
+            href={buildingMaintenanceHref}
+            prefetch={false}
             onClick={onNavigate}
             className={linkClassName(
               "mt-2 block min-h-11 border border-sky-200 bg-sky-50 text-center text-sky-950",
             )}
           >
-            Acceso Administradores / Empresas
-          </a>
+            Administraciones y empresas
+          </Link>
           <div className="mt-3 grid gap-2 border-t border-slate-200 pt-3">
             <ThemeToggle className="min-h-11 rounded-lg" />
-            <WhatsAppLink href={whatsappHref} openForm={openWhatsAppForm} onNavigate={onNavigate} />
+            <WhatsAppLink href={whatsappHref} onNavigate={onNavigate} />
           </div>
         </nav>
       </div>

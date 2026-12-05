@@ -101,8 +101,6 @@ export async function getPublicWorkCaseBySlug(slug: string) {
 }
 
 export function toPublicWorkCaseDto(workCase: WorkCase): PublicWorkCaseDto {
-  const publicMedia = workCase.media.filter((asset) => asset.isPublic);
-  const fallbackMedia = publicMedia.length ? publicMedia : workCase.media;
   return {
     id: workCase.id,
     slug: workCase.slug,
@@ -120,7 +118,8 @@ export function toPublicWorkCaseDto(workCase: WorkCase): PublicWorkCaseDto {
     result: workCase.result,
     recommendation: workCase.recommendation,
     featured: workCase.featured,
-    media: fallbackMedia
+    media: workCase.media
+      .filter((asset) => asset.isPublic === true)
       .sort((a, b) => a.sortOrder - b.sortOrder)
       .map((asset) => ({
         id: asset.id,

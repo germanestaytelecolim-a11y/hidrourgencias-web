@@ -1,6 +1,7 @@
 import type { BlogPost } from "@/lib/blog-data";
 import { getAllBlogPosts, getBlogPostBySlug } from "@/lib/blog-data";
-import { listBlogPosts } from "@/lib/admin/db";
+import { isPublishedLocalMedia, listBlogPosts } from "@/lib/admin/db";
+import { isLocalAdminMedia } from "@/lib/admin/media-url";
 import { canUseStaticPublicFallback, reportStaticPublicFallback } from "@/lib/admin/public-data-resilience";
 import type { AdminBlogPost } from "@/lib/admin/types";
 
@@ -34,11 +35,21 @@ export function adminBlogToPublicBlog(post: AdminBlogPost): PublicBlogPost {
   };
 }
 
+async function getPublicAdminBlog(post: AdminBlogPost) {
+  const article = adminBlogToPublicBlog(post);
+  if (article.image && isLocalAdminMedia(article.image) && !(await isPublishedLocalMedia(article.image))) {
+    return { ...article, image: undefined, imageAlt: undefined };
+  }
+  return article;
+}
+
 export async function getPublicBlogPosts(): Promise<PublicBlogPost[]> {
   const legacy = getAllBlogPosts().map((post) => ({ ...post, origin: "legacy" as const }));
 
   try {
-    const adminPosts = (await listBlogPosts()).filter((post) => post.status === "published").map(adminBlogToPublicBlog);
+    const adminPosts = await Promise.all(
+      (await listBlogPosts()).filter((post) => post.status === "published").map(getPublicAdminBlog),
+    );
     return Array.from(new Map([...adminPosts, ...legacy].map((post) => [post.slug, post] as const)).values());
   } catch (error) {
     if (canUseStaticPublicFallback(error)) {
@@ -52,7 +63,7 @@ export async function getPublicBlogPosts(): Promise<PublicBlogPost[]> {
 export async function getPublicBlogPostBySlug(slug: string): Promise<PublicBlogPost | undefined> {
   try {
     const adminPost = (await listBlogPosts()).find((post) => post.status === "published" && post.slug === slug);
-    if (adminPost) return adminBlogToPublicBlog(adminPost);
+    if (adminPost) return await getPublicAdminBlog(adminPost);
   } catch (error) {
     if (!canUseStaticPublicFallback(error)) throw error;
     reportStaticPublicFallback("blog post", error);

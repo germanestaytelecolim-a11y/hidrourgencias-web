@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { isLocalAdminMedia } from "@/lib/admin/media-url";
 
 import { AdminShell } from "@/components/admin/AdminShell";
 import { StatusBadge } from "@/components/admin/StatusBadge";
@@ -63,7 +64,7 @@ export default function AdminWorksPage({ user, csrfToken, workCases, status, sea
         {workCases.map((workCase) => (
           <Link key={workCase.id} href={`/admin/trabajos/${workCase.id}`} className="grid gap-3 rounded-3xl bg-white p-4 text-slate-950 shadow-xl sm:grid-cols-[7rem_1fr]">
             {workCase.media[0] ? (
-              <Image src={workCase.media[0].thumbnailUrl || workCase.media[0].url} alt={workCase.media[0].altText} width={240} height={180} className="h-28 w-full rounded-2xl object-cover" />
+              <Image src={workCase.media[0].thumbnailUrl || workCase.media[0].url} unoptimized={isLocalAdminMedia(workCase.media[0].thumbnailUrl || workCase.media[0].url)} alt={workCase.media[0].altText} width={240} height={180} className="h-28 w-full rounded-2xl object-cover" />
             ) : (
               <div className="h-28 rounded-2xl bg-slate-100" />
             )}

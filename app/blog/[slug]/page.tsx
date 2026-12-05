@@ -1,3 +1,5 @@
+import { CommercialBrief } from "@/components/commercial-brief";
+import { businessReference } from "@/lib/site-structured-data";
 import { getZonaPath } from "@/lib/territorial-canonical";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -75,14 +77,8 @@ export default async function BlogPostPage({ params }: Props) {
     "@type": "Article",
     headline: post.title,
     description: post.description,
-    author: {
-      "@type": "Organization",
-      name: "Hidrourgencias SpA",
-    },
-    publisher: {
-      "@type": "Organization",
-      name: "Hidrourgencias SpA",
-    },
+    author: businessReference,
+    publisher: businessReference,
     articleSection: post.keywords,
     mainEntityOfPage: `https://hidrourgencias.cl/blog/${post.slug}`,
   }).replace(/</g, "\\u003c");
@@ -119,16 +115,10 @@ export default async function BlogPostPage({ params }: Props) {
         </p>
         <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">{post.h1}</h1>
         <p className="mt-5 text-base leading-8 text-slate-700 sm:text-lg">
-          {post.heroSummary} Este contenido se basa en experiencia operativa real con enfoque tecnico y respuesta sanitaria 24/7.
+          {post.heroSummary}
         </p>
 
-        <div className="mt-6 flex flex-wrap gap-2">
-          {post.keywords.map((keyword) => (
-            <span key={keyword} className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700">
-              {keyword}
-            </span>
-          ))}
-        </div>
+        <CommercialBrief slug={post.slug} />
 
         <ServiceTermsNotice className="mt-7" />
 

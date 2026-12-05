@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { isLocalAdminMedia } from "@/lib/admin/media-url";
 import Link from "next/link";
 import { ArrowRight, Camera, MessageCircle } from "lucide-react";
 
@@ -43,7 +44,7 @@ Descripción:`);
               {cover ? (
                 <div className="relative aspect-[4/3] bg-slate-100 sm:aspect-video">
                   <Image
-                    src={cover.thumbnailUrl || cover.url}
+                    src={cover.thumbnailUrl || cover.url} unoptimized={isLocalAdminMedia(cover.thumbnailUrl || cover.url)}
                     alt={cover.altText || `Evidencia fotografica de ${workCase.title}`}
                     fill
                     sizes="(min-width: 1024px) 31vw, (min-width: 640px) 50vw, 100vw"

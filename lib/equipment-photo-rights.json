@@ -1,0 +1,146 @@
+{
+  "verifiedAt": "2026-12-05",
+  "approved": [
+    {
+      "equipment": "RIDGID K-50",
+      "brand": "RIDGID",
+      "model": "K-50",
+      "sourceUrl": null,
+      "source": "Hidrourgencias_equipamiento_web.zip / ridgid-k50.webp",
+      "originalPhoto": "Archivo adjunto entregado por Hidrourgencias: ridgid k50.jpg",
+      "rightsHolder": "Hidrourgencias SpA",
+      "license": "Ilustración referencial basada en fotografía propia confirmada por Hidrourgencias",
+      "commercialTerms": "Uso en la sección de equipamiento de Hidrourgencias. No representa una fotografía documental del equipo.",
+      "verifiedAt": "2026-12-05",
+      "src": "/images/equipamiento-autorizado/referencial-ridgid-k50.webp",
+      "alt": "Ilustración referencial de destapadora seccional RIDGID K-50 con espirales y accesorios.",
+      "width": 506,
+      "height": 506
+    },
+    {
+      "equipment": "RIDGID K-1500A",
+      "brand": "RIDGID",
+      "model": "K-1500A",
+      "sourceUrl": null,
+      "source": "Hidrourgencias_equipamiento_web.zip / ridgid-k1500a.webp",
+      "originalPhoto": "Archivo adjunto entregado por Hidrourgencias: ridgid K1500A.jpg",
+      "rightsHolder": "Hidrourgencias SpA",
+      "license": "Ilustración referencial basada en fotografía propia confirmada por Hidrourgencias",
+      "commercialTerms": "Uso en la sección de equipamiento de Hidrourgencias. No representa una fotografía documental del equipo.",
+      "verifiedAt": "2026-12-05",
+      "src": "/images/equipamiento-autorizado/referencial-ridgid-k1500a-sin-rotulo.webp",
+      "alt": "Ilustración referencial de destapadora RIDGID K-1500A sobre bastidor rojo con ruedas.",
+      "width": 506,
+      "height": 506
+    },
+    {
+      "equipment": "Hidrojet RIDGID KJ-3100 adaptada",
+      "brand": "RIDGID",
+      "model": "KJ-3100",
+      "sourceUrl": null,
+      "source": "Hidrourgencias_equipamiento_web.zip / ridgid-kj3100-adaptada.webp",
+      "originalPhoto": "Archivo adjunto entregado por Hidrourgencias: ridgid KJ3100.jpg",
+      "rightsHolder": "Hidrourgencias SpA",
+      "license": "Ilustración referencial basada en fotografía propia confirmada por Hidrourgencias",
+      "commercialTerms": "Uso en la sección de equipamiento de Hidrourgencias. No representa una fotografía documental del equipo.",
+      "verifiedAt": "2026-12-05",
+      "src": "/images/equipamiento-autorizado/referencial-ridgid-kj3100-adaptada.webp",
+      "alt": "Representación referencial del Hidrojet RIDGID KJ-3100 adaptado, en negro y azul.",
+      "width": 506,
+      "height": 506
+    },
+    {
+      "equipment": "Aspiradora industrial RIDGID",
+      "brand": "RIDGID",
+      "model": "Aspiradora para sólidos y líquidos",
+      "sourceUrl": null,
+      "source": "Hidrourgencias_equipamiento_web.zip / ridgid-aspiradora.webp",
+      "originalPhoto": "Archivo adjunto entregado por Hidrourgencias: ridgid aspiradora.jpg",
+      "rightsHolder": "Hidrourgencias SpA",
+      "license": "Ilustración referencial basada en fotografía propia confirmada por Hidrourgencias",
+      "commercialTerms": "Uso en la sección de equipamiento de Hidrourgencias. No representa una fotografía documental del equipo.",
+      "verifiedAt": "2026-12-05",
+      "src": "/images/equipamiento-autorizado/referencial-ridgid-aspiradora.webp",
+      "alt": "Ilustración referencial de aspiradora industrial RIDGID con manguera y accesorios.",
+      "width": 506,
+      "height": 506
+    },
+    {
+      "equipment": "Milwaukee M12 Drain Snake",
+      "brand": "Milwaukee",
+      "model": "M12 Drain Snake",
+      "sourceUrl": null,
+      "source": "Hidrourgencias_equipamiento_web.zip / milwaukee-m12-drain-snake.webp",
+      "originalPhoto": "Archivo adjunto entregado por Hidrourgencias: milwake snake.webp",
+      "rightsHolder": "Hidrourgencias SpA",
+      "license": "Ilustración referencial basada en fotografía propia confirmada por Hidrourgencias",
+      "commercialTerms": "Uso en la sección de equipamiento de Hidrourgencias. No representa una fotografía documental del equipo.",
+      "verifiedAt": "2026-12-05",
+      "src": "/images/equipamiento-autorizado/referencial-milwaukee-m12-drain-snake.webp",
+      "alt": "Ilustración referencial de destapadora inalámbrica Milwaukee M12 Drain Snake.",
+      "width": 506,
+      "height": 506
+    },
+    {
+      "equipment": "RIDGID K-60",
+      "brand": "RIDGID",
+      "model": "K-60",
+      "sourceUrl": null,
+      "source": "Hidrourgencias_equipamiento_web.zip / ridgid-k60.webp",
+      "originalPhoto": "Archivo adjunto entregado por Hidrourgencias: ridgid k60.jpg",
+      "rightsHolder": "Hidrourgencias SpA",
+      "license": "Ilustración referencial basada en fotografía propia confirmada por Hidrourgencias",
+      "commercialTerms": "Uso en la sección de equipamiento de Hidrourgencias. No representa una fotografía documental del equipo.",
+      "verifiedAt": "2026-12-05",
+      "src": "/images/equipamiento-autorizado/referencial-ridgid-k60.webp",
+      "alt": "Ilustración referencial de destapadora seccional RIDGID K-60 con espiral.",
+      "width": 506,
+      "height": 506
+    }
+  ],
+  "pending": [
+    {
+      "brand": null,
+      "model": "Equipo de videoinspección sanitaria",
+      "referenceUrl": "https://commons.wikimedia.org/wiki/File:Kanalinspektionsfahrwagen.jpg",
+      "reason": "El recurso abierto muestra un carro iPEK. No se comprobó que corresponda al equipo utilizado por Hidrourgencias.",
+      "rightsHolder": null,
+      "license": null,
+      "commercialTerms": null,
+      "verifiedAt": "2026-12-05",
+      "src": null,
+      "status": "pending"
+    },
+    {
+      "brand": null,
+      "model": "Equipo de extracción de aguas servidas",
+      "reason": "Sin identificación exacta del modelo operativo y foto nueva con licencia verificable.",
+      "rightsHolder": null,
+      "license": null,
+      "commercialTerms": null,
+      "verifiedAt": "2026-12-05",
+      "src": null,
+      "status": "pending"
+    },
+    {
+      "brand": null,
+      "model": "Instrumentos de diagnóstico sanitario",
+      "reason": "Sin identificación exacta del equipo y foto nueva con licencia verificable.",
+      "rightsHolder": null,
+      "license": null,
+      "commercialTerms": null,
+      "verifiedAt": "2026-12-05",
+      "src": null,
+      "status": "pending"
+    }
+  ],
+  "equipmentReferences": [
+    {
+      "equipment": "Hidrojet RIDGID KJ-3100 adaptada",
+      "sourceUrl": "https://www.ridgid.com/us/es/limpiador-de-chorro-de-agua-kj3100",
+      "specification": "Presión operativa publicada: 3.000 PSI. Caudal publicado: 21 L/min.",
+      "adaptedSpecification": "4.000 PSI · 17 L/min",
+      "adaptedSpecificationStatus": "Configuración declarada por Gerencia. Acreditación técnica pendiente para publicación en producción."
+    }
+  ]
+}

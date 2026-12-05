@@ -1151,3 +1151,108 @@ html.dark textarea,
 html.dark select {
   color-scheme: dark;
 }
+
+/* Practical next step for commercial landing pages and articles. */
+.commercial-brief {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  margin-block: 1.45rem;
+  padding: clamp(1.1rem, 3vw, 1.65rem);
+  border: 1px solid #c1d6d1;
+  border-left: 4px solid #2c6963;
+  border-radius: .55rem;
+  background: #edf5f1;
+  color: #153842;
+}
+.commercial-brief h2 {
+  margin: 0 0 .5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  font-size: clamp(1.13rem, 2vw, 1.4rem);
+}
+.commercial-brief p { margin: 0; max-width: 65ch; line-height: 1.55; }
+.commercial-brief a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  justify-self: start;
+  gap: .45rem;
+  color: #19534a;
+  font-size: .9rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.commercial-brief a svg { flex: none; }
+.commercial-brief a:focus-visible { outline: 3px solid #996016; outline-offset: 4px; }
+@media (min-width: 800px) {
+  .commercial-brief { grid-template-columns: minmax(0, 1fr) auto; }
+  .commercial-brief a { max-width: 25ch; }
+}
+
+/* A fixed-width brand and independent navigation prevent overlap at the desktop breakpoint. */
+.site-header__row {
+  width: min(100%, 1280px);
+  min-height: 58px;
+  margin-inline: auto;
+  padding: .38rem clamp(.65rem, 2.2vw, 1.5rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(.45rem, 1.1vw, .9rem);
+}
+.site-header__brand { display: flex; min-width: 0; gap: .55rem; align-items: center; }
+.site-header__logo {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  padding: 2px;
+  overflow: hidden;
+  border: 1px solid #d9e8ef;
+  border-radius: .5rem;
+  background: #fff;
+}
+.site-header__brand-name {
+  color: #0d2d42;
+  font-size: clamp(.9rem, 2.9vw, 1.125rem);
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.site-header__navigation {
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.12rem, .55vw, .45rem);
+  white-space: nowrap;
+}
+.site-header__urgent {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  padding-inline: .8rem;
+  border-radius: .5rem;
+  background: #09795d;
+  color: #fff;
+  font-size: .78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.site-header__urgent:hover { background: #075e4b; }
+html.dark .site-header__brand-name { color: #e1f0f8; }
+@media (min-width: 1024px) {
+  .site-header__row { grid-template-columns: max-content minmax(0, 1fr) max-content; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header__urgent { transition: background-color .18s ease; }
+  .site-header__desktop-panel:not([hidden]),
+  .site-header__mobile-panel { animation: site-header-enter .2s ease-out both; }
+}
+@keyframes site-header-enter {
+  from { opacity: .85; transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+
+import { isLocalAdminMedia } from "@/lib/admin/media-url";
 import Link from "next/link";
 import { ArrowRight, ExternalLink } from "lucide-react";
 
@@ -79,6 +81,7 @@ export default async function BlogPage() {
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-sky-50">
               <Image
                 src={post.image ?? getBlogGuideImage(index)}
+                unoptimized={isLocalAdminMedia(post.image ?? "")}
                 alt={post.imageAlt ?? `guia tecnica sobre ${post.h1} - Hidrourgencias SpA`}
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"

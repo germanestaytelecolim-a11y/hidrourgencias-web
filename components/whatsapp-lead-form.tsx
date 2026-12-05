@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "rea
 
 import { CheckCircle, FileText, MapPin, PhoneCall } from "@/components/icons";
 import { StaticPicture } from "@/components/static-picture";
-import { captureCampaignParams, trackCommercialEvent } from "@/lib/conversion";
+import { captureCampaignParams, trackCommercialEvent, type LeadType } from "@/lib/conversion";
 import { createWhatsAppConversionSubmitter } from "@/lib/google-ads";
 import { createDirectWhatsAppUrl } from "@/lib/site-config";
 import { territorialCoverage } from "@/lib/territory";
@@ -47,6 +47,12 @@ const propertyTypes = [
   "Comunidad administrada",
   "Otro",
 ];
+
+const initialRequestType: Record<LeadType, string> = {
+  emergency: "Urgencia sanitaria",
+  maintenance: "Mantención preventiva",
+  diagnostic: "Evaluación técnica",
+};
 
 const requestTypes = [
   "Urgencia sanitaria",
@@ -182,19 +188,27 @@ function SelectField({
 
 type WhatsAppLeadFormProps = {
   initialDescription?: string;
+  leadType?: LeadType;
+  ctaLocation?: string;
   variant?: "section" | "modal";
   onClose?: () => void;
 };
 
-export function WhatsAppLeadForm({ initialDescription = "", variant = "section", onClose }: WhatsAppLeadFormProps) {
-  const [values, setValues] = useState<WhatsAppLeadFormState>(() => ({ ...initialFormState, description: initialDescription }));
+export function WhatsAppLeadForm({ initialDescription = "", leadType, ctaLocation, variant = "section", onClose }: WhatsAppLeadFormProps) {
+  const [values, setValues] = useState<WhatsAppLeadFormState>(() => ({ ...initialFormState, description: initialDescription, requestType: leadType ? initialRequestType[leadType] : "" }));
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const conversionSubmitter = useRef(createWhatsAppConversionSubmitter());
+  const submissionStarted = useRef(false);
   const isModal = variant === "modal";
+  const isPreview = process.env.NEXT_PUBLIC_PREVIEW_SAFETY === "1";
   const requestGuidance = getRequestGuidance(values.requestType);
   const sectorOptions = sectorSuggestions[values.commune] ?? [];
-  const hasEnteredInformation = Object.values(values).some((value) => (typeof value === "string" ? value.trim() : value));
+  const hasEnteredInformation = Object.entries(values).some(([key, value]) =>
+    key === "requestType" && leadType && value === initialRequestType[leadType]
+      ? false
+      : typeof value === "string" ? Boolean(value.trim()) : value,
+  );
 
   const isValid = useMemo(
     () => isWhatsAppLeadFormValid(values),
@@ -219,25 +233,29 @@ export function WhatsAppLeadForm({ initialDescription = "", variant = "section",
     event.preventDefault();
     captureCampaignParams();
 
-    if (!isValid || isSubmitting) return;
+    if (!isValid || submissionStarted.current) return;
 
     const message = buildWhatsAppMessage(values);
     const whatsappUrl = createDirectWhatsAppUrl(message);
     if (!whatsappUrl) return;
 
-    if (!conversionSubmitter.current(whatsappUrl)) return;
+    if (!isPreview && !conversionSubmitter.current(whatsappUrl)) return;
+    submissionStarted.current = true;
     setIsSubmitting(true);
 
+    const sector = values.sector.trim().normalize().toLocaleLowerCase("es-CL");
+    const catalogSector = sectorOptions.find((option) => option.normalize().toLocaleLowerCase("es-CL") === sector);
     trackCommercialEvent("whatsapp_form_submit", {
       event_category: "lead",
       event_label: "formulario_whatsapp_servicio",
       tipo_solicitud: values.requestType,
       comuna: values.commune,
-      sector: values.sector.trim(),
+      sector: catalogSector,
       servicio_requerido: values.service,
       tipo_propiedad: values.propertyType,
       property_type: values.propertyType,
       contact_origin: initialDescription ? "contexto_precargado" : undefined,
+      cta_location: ctaLocation,
     });
   }
 
@@ -346,10 +364,10 @@ export function WhatsAppLeadForm({ initialDescription = "", variant = "section",
 
           <div className="sticky bottom-0 mt-3 border-t border-slate-100 bg-white/95 pt-3 backdrop-blur-sm">
             <p id="whatsapp-form-status" className="min-h-5 text-sm font-extrabold text-rose-700" role="status">
-              {!isValid ? "Completa los campos obligatorios para continuar" : ""}
+              {isPreview && isSubmitting ? "Solicitud simulada. No se envió a WhatsApp." : !isValid ? "Completa los campos obligatorios para continuar" : ""}
             </p>
             <button type="submit" disabled={!isValid || isSubmitting} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-base font-black text-white shadow-[0_18px_40px_-24px_rgba(5,150,105,0.9)] transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none" aria-disabled={!isValid || isSubmitting}>
-              <PhoneCall className="h-5 w-5" /> Enviar solicitud por WhatsApp
+              <PhoneCall className="h-5 w-5" aria-hidden="true" /> {isPreview ? "Simular solicitud por WhatsApp" : "Enviar solicitud por WhatsApp"}
             </button>
           </div>
         </form>

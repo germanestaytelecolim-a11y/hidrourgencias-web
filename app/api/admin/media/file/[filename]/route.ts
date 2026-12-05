@@ -1,23 +1,29 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
+import { requireAdminApi } from "@/lib/admin/auth";
+import { isPublishedLocalMedia } from "@/lib/admin/db";
+import { localAdminMediaPath } from "@/lib/admin/media-url";
 import { readLocalAdminMedia } from "@/lib/admin/media-storage";
 
 export const runtime = "nodejs";
 
-export async function GET(_request: NextRequest, context: { params: Promise<{ filename: string }> }) {
-  const { filename } = await context.params;
-  const media = await readLocalAdminMedia(filename);
+const mediaHeaders = {
+  "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex, nofollow",
+};
 
-  if (!media) {
-    return new NextResponse("No encontrado", { status: 404 });
-  }
+export async function GET(request: Request, context: { params: Promise<{ filename: string }> }) {
+  const { filename } = await context.params;
+  const notFound = () => new NextResponse("No encontrado", { status: 404, headers: mediaHeaders });
+  if (!/^[a-zA-Z0-9._-]+\.(?:jpg|png|webp)$/i.test(filename)) return notFound();
+
+  const admin = await requireAdminApi(request);
+  if (!admin && !(await isPublishedLocalMedia(localAdminMediaPath + filename))) return notFound();
+
+  const media = await readLocalAdminMedia(filename);
+  if (!media) return notFound();
 
   return new NextResponse(media.data, {
-    status: 200,
-    headers: {
-      "Content-Type": media.contentType,
-      "Cache-Control": "private, max-age=3600",
-      "X-Robots-Tag": "noindex, nofollow",
-    },
+    headers: { ...mediaHeaders, "Content-Type": media.contentType },
   });
 }

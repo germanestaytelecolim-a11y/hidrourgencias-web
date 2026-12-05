@@ -9,11 +9,6 @@ import { getServicioSlugs } from "@/lib/servicios";
 import { getZonaSlugs } from "@/lib/zonas-detalle";
 import { getZonaPath } from "@/lib/territorial-canonical";
 
-const dailyLastModified = (() => {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-})();
-
 export type SitemapRouteKind =
   | "home"
   | "blog-index"
@@ -112,7 +107,6 @@ export function getSitemapRouteSpecs(): SitemapRouteSpec[] {
 export default function sitemap(): MetadataRoute.Sitemap {
   return getSitemapRouteSpecs().map((route) => ({
     url: buildCanonicalUrl(route.path),
-    lastModified: dailyLastModified,
     changeFrequency: getChangeFrequency(route.kind),
     priority: getSitemapPriority(route.kind),
   }));

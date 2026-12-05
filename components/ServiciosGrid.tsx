@@ -36,7 +36,7 @@ export function ServiciosGrid({
                 : Wrench;
     const label =
       service.type === "maintenance"
-        ? "B2B · Preventivo"
+        ? "Servicio programado"
         : service.type === "diagnostic"
           ? "Diagnóstico"
           : "Urgencia";
@@ -50,7 +50,7 @@ export function ServiciosGrid({
         <p>{service.problem}</p>
         <p className="home-service-method">{service.method}</p>
         <a href={service.href} className="home-text-link">
-          Ver servicio <ArrowUpRight size={17} aria-hidden="true" />
+          Ver alcance <ArrowUpRight size={17} aria-hidden="true" />
         </a>
         <button className="commercial-service-cta" type="button" onClick={() => openCommercialEntry(service.type === "emergency" ? "urgent" : "quote")}>Solicitar evaluación de {service.title.toLowerCase()}</button>
       </article>
@@ -63,13 +63,7 @@ export function ServiciosGrid({
       aria-labelledby="home-services-title"
     >
       <div className="home-section-heading">
-        <p className="home-eyebrow">Servicios técnicos principales</p>
-        <h2 id="home-services-title">Del punto obstruido a la red completa</h2>
-        <p>
-          Un desagüe evacua un artefacto o recinto. La red de alcantarillado
-          reúne ramales y colectores; sus cámaras de alcantarillado permiten
-          inspección y acceso.
-        </p>
+        <h2 id="home-services-title">Servicios para cada tipo de falla sanitaria</h2>
       </div>
       <div className="home-services-grid">
         {homeServices.slice(0, 6).map(card)}

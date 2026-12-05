@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
+import { isLocalAdminMedia } from "@/lib/admin/media-url";
 import { useRouter } from "next/router";
 
 import { adminCommunes, adminServices, propertyTypes } from "@/lib/admin/options";
@@ -164,7 +165,7 @@ export function WorkCaseForm({ initialWorkCase }: { initialWorkCase?: WorkCase |
         <div className="mt-4 grid gap-3">
           {media.map((asset, index) => (
             <div key={asset.id} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-3 sm:grid-cols-[7rem_1fr]">
-              <Image src={asset.thumbnailUrl || asset.url} alt={asset.altText} width={320} height={220} className="h-28 w-full rounded-xl object-cover sm:h-full" />
+              <Image src={asset.thumbnailUrl || asset.url} unoptimized={isLocalAdminMedia(asset.thumbnailUrl || asset.url)} alt={asset.altText} width={320} height={220} className="h-28 w-full rounded-xl object-cover sm:h-full" />
               <div className="grid gap-2">
                 <TextField
                   name={`caption-display-${asset.id}`}
@@ -251,7 +252,7 @@ export function WorkCaseForm({ initialWorkCase }: { initialWorkCase?: WorkCase |
               Cerrar
             </button>
             <h2 className="mt-10 text-2xl font-black">{(document.querySelector("[name='title']") as HTMLInputElement | null)?.value || "Vista previa"}</h2>
-            {cover ? <Image src={cover.url} alt={cover.altText} width={640} height={360} className="mt-4 aspect-video w-full rounded-2xl object-cover" /> : null}
+            {cover ? <Image src={cover.url} unoptimized={isLocalAdminMedia(cover.url)} alt={cover.altText} width={640} height={360} className="mt-4 aspect-video w-full rounded-2xl object-cover" /> : null}
             <p className="mt-3 text-sm font-bold text-sky-800">
               {(document.querySelector("[name='sector']") as HTMLInputElement | null)?.value || ""}
               {(document.querySelector("[name='commune']") as HTMLSelectElement | null)?.value ? ` · ${(document.querySelector("[name='commune']") as HTMLSelectElement).value}` : ""}

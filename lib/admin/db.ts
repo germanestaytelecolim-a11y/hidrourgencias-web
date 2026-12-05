@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 
+import { previewPostgresOptions, previewSafetyEnabled, previewStaticOnly } from "@/lib/preview-safety";
 import { migrateAdminSchema } from "@/lib/admin/schema";
 import type { AdminBlogPost, AdminSession, AdminUser, AuditEvent, LoginAttempt, MediaAsset, WorkCase } from "@/lib/admin/types";
 
@@ -47,6 +48,13 @@ async function writeLocalData(data: AdminData) {
 }
 
 export async function getAdminSql() {
+  if (previewStaticOnly()) throw new Error("PostgreSQL deshabilitado en Preview estático.");
+  if (previewSafetyEnabled()) {
+    const options = previewPostgresOptions(process.env);
+    const postgres = (await import("postgres")).default;
+    return postgres(options);
+  }
+
   const postgres = (await import("postgres")).default;
   const connectionString = process.env.POSTGRES_URL || process.env.DATABASE_URL;
 
@@ -81,7 +89,7 @@ function rowToUser(row: Record<string, unknown>): AdminUser {
 }
 
 function shouldUseLocalDriver() {
-  return process.env.NODE_ENV !== "production" || process.env.ADMIN_STORAGE_DRIVER === "local";
+  return !previewStaticOnly() && (process.env.NODE_ENV !== "production" || process.env.ADMIN_STORAGE_DRIVER === "local");
 }
 
 export async function ensureAdminDataStore() {
@@ -273,6 +281,7 @@ export async function deleteSession(sessionId: string) {
 }
 
 export async function listWorkCases() {
+  if (previewStaticOnly()) return [];
   if (!shouldUseLocalDriver()) {
     const sql = await getAdminSql();
     try {
@@ -321,6 +330,30 @@ export async function saveWorkCase(workCase: WorkCase) {
   else data.workCases.push(workCase);
   await writeLocalData(data);
   return workCase;
+}
+
+export async function isPublishedLocalMedia(url: string) {
+  if (!shouldUseLocalDriver()) return false;
+
+  const { blogPosts, media, workCases } = await readLocalData();
+  const matches = (asset: MediaAsset) => asset.url === url || asset.thumbnailUrl === url;
+  const isPublic = (asset: MediaAsset) => asset.isPublic === true;
+  if (workCases.some((entry) => entry.status === "published" && entry.media.some((asset) => matches(asset) && isPublic(asset)))) {
+    return true;
+  }
+
+  const publishedCovers = blogPosts.filter((post) => post.status === "published" && post.coverImage === url);
+  if (!publishedCovers.length) return false;
+
+  const privateCaseReference = workCases.some((entry) => entry.media.some((asset) => matches(asset) && !isPublic(asset)));
+  if (privateCaseReference) return false;
+
+  const coverAssets = publishedCovers.flatMap((post) => (post.gallery ?? []).filter(matches));
+  if (coverAssets.length) return coverAssets.every(isPublic);
+
+  // Older posts can reference an uploaded cover without storing a gallery entry.
+  const uploads = media.filter(matches);
+  return uploads.length > 0 && uploads.every(isPublic);
 }
 
 export async function createMediaAsset(asset: MediaAsset) {
@@ -408,6 +441,7 @@ export async function recordLoginAttempt(username: string, ip: string, success: 
 }
 
 export async function listBlogPosts() {
+  if (previewStaticOnly()) return [];
   if (!shouldUseLocalDriver()) {
     const sql = await getAdminSql();
     try {

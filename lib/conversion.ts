@@ -40,16 +40,52 @@ export function createContextualWhatsAppUrl(type: LeadType, context: ConversionC
   return createWhatsAppLeadFormUrl(buildConversionMessage(type, context));
 }
 
+const campaignKeys = ["utm_source", "utm_medium", "utm_campaign"] as const;
+
+export function carryCampaignToContact(url: string, search: string) {
+  const [path, hash] = url.split("#");
+  const params = new URLSearchParams(hash);
+  const campaign = new URLSearchParams(search);
+  for (const key of campaignKeys) {
+    const value = campaign.get(key);
+    if (value) params.set(key, value.slice(0, 200));
+  }
+  return path + "#" + params.toString();
+}
+const campaignStorageKey = "hidrourgencias_campaign";
+let activeCampaign: Record<string, string> | undefined;
+
+function readStoredCampaign(): Record<string, string> {
+  try {
+    const stored: unknown = JSON.parse(window.sessionStorage.getItem(campaignStorageKey) ?? "{}");
+    if (typeof stored !== "object" || stored === null) return {};
+    const campaign: Record<string, string> = {};
+    for (const key of campaignKeys) {
+      const value = (stored as Record<string, unknown>)[key];
+      if (typeof value === "string" && value) campaign[key] = value;
+    }
+    return campaign;
+  } catch {
+    return {};
+  }
+}
+
 export function captureCampaignParams() {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams(window.location.search);
+  const contactContext = window.location.pathname === "/contacto" ? new URLSearchParams(window.location.hash.slice(1)) : null;
   const campaign: Record<string, string> = {};
-  for (const key of ["utm_source", "utm_medium", "utm_campaign"]) {
-    const value = params.get(key);
-    if (value) campaign[key] = value;
+  for (const key of campaignKeys) {
+    const value = params.get(key) ?? contactContext?.get(key);
+    if (value) campaign[key] = value.slice(0, 200);
   }
-  if (Object.keys(campaign).length) {
-    window.sessionStorage.setItem("hidrourgencias_campaign", JSON.stringify(campaign));
+  if (!Object.keys(campaign).length) return;
+
+  activeCampaign = campaign;
+  try {
+    window.sessionStorage.setItem(campaignStorageKey, JSON.stringify(campaign));
+  } catch {
+    // Attribution remains available in memory for the current page.
   }
 }
 
@@ -58,13 +94,15 @@ export function trackCommercialEvent(
   properties: Record<string, string | undefined> = {},
 ) {
   if (typeof window === "undefined") return;
-  const campaign = JSON.parse(window.sessionStorage.getItem("hidrourgencias_campaign") ?? "{}") as Record<string, string>;
+  const campaign = activeCampaign ?? readStoredCampaign();
   const payload = Object.fromEntries(
     Object.entries({ ...properties, ...campaign, page_path: window.location.pathname }).filter(([, value]) => value),
   );
   window.dataLayer = window.dataLayer ?? [];
   window.dataLayer.push({ event, ...payload });
-  if (typeof window.gtag === "function") window.gtag("event", event, payload);
+  if (process.env.NEXT_PUBLIC_PREVIEW_SAFETY !== "1" && typeof window.gtag === "function") {
+    window.gtag("event", event, payload);
+  }
 }
 
 declare global {
@@ -82,6 +120,7 @@ export function trackCommercialFormEvent(
   mode: "urgent" | "quote",
 ) {
   if (typeof window === "undefined") return;
+  if (process.env.NEXT_PUBLIC_PREVIEW_SAFETY === "1") return;
   const payload = { form_type: mode, contact_stage: event === "commercial_form_open" ? "form_open" : "whatsapp_click" };
   try {
     if (typeof window.gtag === "function") window.gtag("event", event, payload);

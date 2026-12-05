@@ -6,14 +6,18 @@ import { ServiceTermsNotice } from "@/components/service-terms";
 import { SocialProofLinksSection } from "@/components/SocialProofLinksSection";
 import { ContactOriginForm } from "@/components/contact-origin-form";
 import { GOOGLE_REVIEWS_URL, buildCanonicalUrl, createMailToUrl, siteConfig } from "@/lib/site-config";
+import { defaultOpenGraph } from "../shared-metadata";
+
+const canonical = buildCanonicalUrl("/contacto");
 
 export const metadata: Metadata = {
-  title: "Contacto Hidrourgencias | WhatsApp, telefono y solicitudes sanitarias",
+  title: "Contacto para solicitudes sanitarias por WhatsApp y teléfono",
   description:
-    "Contacto directo con Hidrourgencias SpA para urgencias sanitarias, destape de alcantarillado, hidrojet, mantencion preventiva y diagnostico tecnico.",
+    "Contacto directo con Hidrourgencias SpA para urgencias sanitarias, destape de alcantarillado, hidrojet, mantención preventiva y diagnóstico técnico.",
   alternates: {
-    canonical: buildCanonicalUrl("/contacto"),
+    canonical,
   },
+  openGraph: { ...defaultOpenGraph, url: canonical },
   robots: {
     index: true,
     follow: true,

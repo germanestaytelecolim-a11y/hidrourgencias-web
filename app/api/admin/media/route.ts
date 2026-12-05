@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { previewSafetyEnabled } from "@/lib/preview-safety";
 import { requireAdminApi, validateAdminMutation } from "@/lib/admin/auth";
 import { createAdminId, createMediaAsset, writeAudit } from "@/lib/admin/db";
 import { storeAdminImage } from "@/lib/admin/media-storage";
@@ -11,6 +12,7 @@ const maxFilesPerUpload = 10;
 const maxTotalUploadSize = 60 * 1024 * 1024;
 
 export async function POST(request: NextRequest) {
+  if (previewSafetyEnabled()) return NextResponse.json({ message: "Cargas deshabilitadas en Preview." }, { status: 403 });
   const admin = await requireAdminApi(request);
   if (!admin) return NextResponse.json({ message: "No autorizado." }, { status: 401 });
   const mutationError = validateAdminMutation(request, admin.session);

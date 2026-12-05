@@ -1,3 +1,4 @@
+import { businessReference } from "@/lib/site-structured-data";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,12 +37,7 @@ export default async function CasosDeExitoPage() {
     name: "Casos de éxito de Hidrourgencias SpA",
     description: metadata.description,
     url: buildCanonicalUrl("/casos-de-exito"),
-    publisher: {
-      "@type": "LocalBusiness",
-      name: siteConfig.name,
-      telephone: siteConfig.phoneDisplay,
-      url: siteConfig.siteUrl,
-    },
+    publisher: businessReference,
     mainEntity: cases.slice(0, 35).map((caseStudy) => ({
       "@type": "Article",
       headline: caseStudy.h1,
