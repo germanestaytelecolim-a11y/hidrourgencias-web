@@ -148,6 +148,110 @@ function getServicePhrase(route: SeoRoute, seed: number) {
 
 function applyExclusiveContent(route: SeoRoute, content: SeoLandingContent): SeoLandingContent {
   switch (route.slug) {
+    case "destape-alcantarillado-miraflores-vina-del-mar":
+      return {
+        ...content,
+        introParagraphs: [
+          "Si en una vivienda de Miraflores fallan varios desagües al mismo tiempo, informa qué puntos dejaron de evacuar y dónde apareció el primer retorno. Ese orden ayuda a orientar la revisión hacia el ramal interior o hacia un tramo común.",
+        ],
+        localHeading: "Qué observar antes de pedir un destape en Miraflores",
+        localParagraphs: [
+          "Si solo falla un artefacto, indícalo al pedir atención. Si además hay retorno por el WC o una cámara saturada, avisa cuáles descargas coinciden y si el acceso de inspección se puede habilitar. Hidrourgencias elige el método tras revisar la red y comprueba el flujo al finalizar.",
+        ],
+        problemIntro: "El retorno por el WC y la descarga lenta en varios puntos orientan la revisión. Para localizar el bloqueo se necesita comprobar qué puntos comparten el tramo afectado.",
+      };
+
+    case "destape-alcantarillado-cerro-florida-valparaiso":
+      return {
+        ...content,
+        introParagraphs: [
+          "Para solicitar destape de alcantarillado en Cerro Florida, indica si el agua retorna por un artefacto o si rebalsa en una cámara de inspección. La ubicación del rebalse y los puntos que siguen descargando ayudan a delimitar el tramo que se debe revisar.",
+        ],
+        localHeading: "Cómo preparar el acceso a la red en Cerro Florida",
+        localParagraphs: [
+          "Al coordinar la visita, precisa dónde está el acceso de inspección y quién puede habilitarlo. El equipo comprueba el tramo disponible antes de decidir si corresponde destape mecánico o hidrojet y verifica después la evacuación en los puntos comprometidos.",
+        ],
+        problemIntro: "Si el rebalse proviene de una cámara, informa si también fallan descargas interiores. La inspección del trazado y los accesos permite orientar el destape hacia el tramo comprometido.",
+      };
+
+    case "destape-verticales-renaca-vina-del-mar":
+      return {
+        ...content,
+        introParagraphs: [
+          "Para revisar una bajada sanitaria en Reñaca, Hidrourgencias registra los pisos y artefactos afectados. Si el retorno aparece en un nivel mientras otros descargan, indícalo al contactar al equipo para orientar la revisión de la vertical.",
+        ],
+        localHeading: "Qué pisos y artefactos comparten la falla",
+        localParagraphs: [
+          "La administración puede reunir los reportes por piso y señalar en cuál se observó el primer retorno. En terreno se confirma el tramo, se elige el equipo según el acceso y se comprueba la descarga en los niveles afectados.",
+        ],
+        problemIntro: "Cuando varios departamentos reportan el mismo síntoma, conviene registrar en qué nivel y artefacto se presenta cada falla. Esa información ayuda a delimitar la bajada que se debe revisar.",
+      };
+
+    case "destape-verticales-costa-de-montemar-concon":
+      return {
+        ...content,
+        introParagraphs: [
+          "Si solicitas revisar una bajada sanitaria en Costa de Montemar, confirma con la administración qué registros pueden abrirse y qué pisos estarán disponibles para probar la descarga. El diagnóstico usa esos accesos para ubicar el tramo antes del destape.",
+        ],
+        localHeading: "Coordinar registros y pruebas de descarga en Costa de Montemar",
+        localParagraphs: [
+          "Informa qué pisos comparten el retorno y quién puede abrir los accesos técnicos. Después de revisar la bajada, Hidrourgencias decide si corresponde un equipo mecánico o apoyo con hidrojet y comprueba la evacuación por niveles.",
+        ],
+        problemIntro: "Una bajada lenta puede manifestarse de forma distinta en cada nivel. Conviene indicar qué puntos presentan retorno y cuáles pueden usarse para comprobar la descarga después del trabajo.",
+      };
+
+    case "destape-edificios-miraflores-vina-del-mar":
+      return {
+        ...content,
+        introParagraphs: [
+          "Cuando varios departamentos de un edificio en Miraflores reportan retorno, conviene centralizar los avisos antes de la visita. Hidrourgencias usa los puntos afectados y los accesos disponibles para revisar si la falla compromete una bajada o un colector compartido.",
+        ],
+        localHeading: "Cómo reunir los reportes de los residentes",
+        localParagraphs: [
+          "La administración puede anotar qué departamentos quedaron sin servicio, cuándo comenzaron los síntomas y quién puede habilitar el acceso a la red común. Los datos se contrastan con la revisión de cámaras, bajadas y tramos horizontales.",
+        ],
+        problemIntro: "Los avisos de varios departamentos permiten relacionar síntomas que serían difíciles de interpretar por separado. Indica también si hay un rebalse en un área común.",
+      };
+
+    case "destape-edificios-lomas-de-montemar-concon":
+      return {
+        ...content,
+        introParagraphs: [
+          "Ante un rebalse en un área común de un edificio en Lomas de Montemar, indica si afecta una cámara o sala técnica y si también hay retorno en departamentos. Ese mapa inicial ayuda a preparar la revisión de la red compartida.",
+        ],
+        localHeading: "Qué accesos debe confirmar la administración",
+        localParagraphs: [
+          "Designa a quien pueda abrir cámaras o salas técnicas e informa qué áreas quedaron comprometidas. Con el acceso confirmado se puede revisar el recorrido de la descarga e informar a la administración qué puntos requieren seguimiento.",
+        ],
+        problemIntro: "El lugar donde se ve el rebalse indica dónde empezar a revisar. Contrastar las áreas afectadas con los accesos disponibles ayuda a localizar el tramo que requiere intervención.",
+      };
+
+    case "hidrojet-forestal-vina-del-mar":
+      return {
+        ...content,
+        introParagraphs: [
+          "Si la descarga en Forestal vuelve a perder caudal después de un destape, informa en qué tramo ocurre y qué se observó en la última revisión. Hidrourgencias evalúa el hidrojet para remover grasa, sarro o sedimentos cuando se confirma la compatibilidad de la red.",
+        ],
+        localHeading: "Cuándo es factible aplicar hidrojet en Forestal",
+        localParagraphs: [
+          "Antes de usar agua a presión se comprueban los accesos, el diámetro y el estado del tramo, además del punto de descarga. Si la red es compatible, se elige la boquilla según el residuo y se comprueba la evacuación al terminar.",
+        ],
+        problemIntro: "Una descarga lenta justifica evaluar el tramo. El acceso, el estado de la tubería y el tipo de residuo orientan la elección entre hidrojet y otro método.",
+      };
+
+    case "mantencion-preventiva-redes-cerro-concepcion-valparaiso":
+      return {
+        ...content,
+        introParagraphs: [
+          "Para programar mantención preventiva en Cerro Concepción, reúne las fechas de limpiezas previas, los puntos con rebalses repetidos y los horarios de mayor uso. Hidrourgencias usa esos antecedentes para priorizar los tramos que se deben revisar.",
+        ],
+        localHeading: "Cómo se define y ajusta la frecuencia de mantención",
+        localParagraphs: [
+          "El calendario se define tras identificar puntos críticos y confirmar accesos. En cada visita se registran los hallazgos y se comprueba el flujo. Esos registros permiten ajustar la frecuencia y decidir si el próximo control requiere limpieza, hidrojet o inspección.",
+        ],
+        problemIntro: "Los rebalses repetidos y la acumulación de residuos sirven para ordenar prioridades. El registro de cada visita ayuda a evaluar si el calendario necesita ajustes.",
+      };
+
     case "destape-verticales-forestal-vina-del-mar":
       return {
         ...content,
