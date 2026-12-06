@@ -43,6 +43,10 @@ const equipmentBenefits: Record<string, string> = {
 };
 
 const pilotRelatedRoutes: Record<string, { href: string; label: string }> = {
+  "destape-alcantarillado-miraflores-vina-del-mar": {
+    href: "/destape-edificios-miraflores-vina-del-mar",
+    label: "Si el problema afecta a varios departamentos, consulta el destape para edificios en Miraflores",
+  },
   "destape-verticales-forestal-vina-del-mar": {
     href: "/destape-alcantarillado-forestal-vina-del-mar",
     label: "Destape de alcantarillado en Forestal",

@@ -21,6 +21,7 @@ import {
 import { Galeria } from "@/components/Galeria";
 import { PublicAdminCasesForPath } from "@/components/admin/PublicAdminCasesForPath";
 import { ConversionExperience } from "@/components/conversion-experience";
+import { ServiceAreaLinks } from "@/components/service-area-links";
 import { ServiceTermsNotice } from "@/components/service-terms";
 import { TerritorialLandingHero } from "@/components/territorial-landing-hero";
 import { getPrimaryTerritorialLandings, type ComunaLandingData } from "@/lib/comuna-landings";
@@ -511,6 +512,8 @@ export function ComunaLandingPage({ landing }: Props) {
             cercanos y revision previa de los antecedentes del caso.
           </p>
         </div>
+
+        <ServiceAreaLinks pagePath={`/${landing.slug}`} />
 
         {hasProgrammaticZones ? (
           <>

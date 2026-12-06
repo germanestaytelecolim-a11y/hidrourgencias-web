@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import { PublicAdminCasesForPath } from "@/components/admin/PublicAdminCasesForPath";
 import { LandingVisualHero } from "@/components/landing-visual-hero";
 import { ConversionExperience } from "@/components/conversion-experience";
+import { ServiceAreaLinks } from "@/components/service-area-links";
 import { ServiceTermsNotice } from "@/components/service-terms";
 import { SocialProofLinksSection } from "@/components/SocialProofLinksSection";
 import { getAllBlogPosts } from "@/lib/blog-data";
@@ -281,6 +282,7 @@ export default async function ServicioPage({ params }: Props) {
             </Link>
           ))}
         </div>
+        <ServiceAreaLinks pagePath={`/servicios/${servicio.slug}`} />
       </section>
 
       <section className="mt-9 grid gap-6 lg:grid-cols-2">
