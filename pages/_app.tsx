@@ -23,7 +23,7 @@ const rajdhani = Rajdhani({
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
-  const currentPath = (router.asPath.split("?")[0] || "/").replace(/\/+$/, "") || "/";
+  const currentPath = (router.asPath.split(/[?#]/, 1)[0] || "/").replace(/\/+$/, "") || "/";
 
   return (
     <div className={`${manrope.variable} ${rajdhani.variable} bg-white text-slate-900 antialiased`}>
